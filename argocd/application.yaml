@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ai-bankapp
+  namespace: argocd               # ArgoCD lives in its own namespace
+  labels:
+    app.kubernetes.io/name: ai-bankapp
+  # Auto-delete child resources when this Application is deleted
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  # ── Source: your Git repo ───────────────────────────────────────────────
+  source:
+    repoURL: https://github.com/YOUR_ORG/AI-BankApp-DevOps.git
+    targetRevision: main
+    path: k8s/manifests            # ArgoCD watches this folder
+
+  # ── Destination: Amazon EKS cluster ─────────────────────────────────────
+  destination:
+    server: https://kubernetes.default.svc   # Replace with EKS API endpoint
+    namespace: bankapp
+
+  # ── Sync policy (automated GitOps) ──────────────────────────────────────
+  syncPolicy:
+    automated:
+      prune: true                  # Remove resources deleted from Git
+      selfHeal: true               # Re-sync if live state drifts from Git
+    syncOptions:
+      - CreateNamespace=true       # Auto-create namespace if missing
+      - PrunePropagationPolicy=foreground
+      - ApplyOutOfSyncOnly=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m
+
+  # ── Health checks ────────────────────────────────────────────────────────
+  revisionHistoryLimit: 3

@@ -1,0 +1,30 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ai-bankapp-ingress
+  namespace: bankapp
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    # SSL redirect
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # Rate limiting
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+  labels:
+    app.kubernetes.io/managed-by: argocd
+spec:
+  tls:
+    - hosts:
+        - bankapp.yourdomain.com
+      secretName: bankapp-tls-secret
+  rules:
+    - host: bankapp.yourdomain.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ai-bankapp-svc
+                port:
+                  number: 80

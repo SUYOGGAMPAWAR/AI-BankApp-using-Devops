@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-bankapp-svc
+  namespace: bankapp
+  labels:
+    app: ai-bankapp
+    app.kubernetes.io/managed-by: argocd
+spec:
+  type: ClusterIP
+  selector:
+    app: ai-bankapp
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
